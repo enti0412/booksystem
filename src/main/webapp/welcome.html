@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>欢迎光临博库书店</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        .welcome-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 50px 40px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        p {
+            font-size: 16px;
+            color: #d1d8e0;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .btn-enter {
+            display: inline-block;
+            padding: 12px 35px;
+            background-color: #38bdf8;
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+        }
+        .btn-enter:hover {
+            background-color: #0ea5e9;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.6);
+        }
+    </style>
+</head>
+<body>
+<div class="welcome-card">
+    <h1>📖 博库书店管理系统</h1>
+    <p>让阅读成为一种习惯，让知识触手可及。<br>这里汇集了海量计算机、文学、经管类精品图书。</p>
+    <a href="login.jsp" class="btn-enter">开启阅读之旅</a>
+</div>
+</body>
+</html>
