@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="java.util.List, com.example.booksystem.Book, com.example.booksystem.CartDAO" %>
+<%@ page import="java.util.List, com.example.booksystem.Book, com.example.booksystem.CartDAO, com.example.booksystem.BookDAO" %>
 <%
     // 1. 安全获取 loginUser，未登录重定向
     String loginUser = (String) request.getAttribute("loginUser");
@@ -9,15 +9,41 @@
     }
 
     CartDAO cartDAO = new CartDAO();
+    BookDAO bookDAO = new BookDAO();
+    String stockErrorMsg = null; // 用于存储库存不足时的精美弹窗提示
 
-    // 2. 结算逻辑：清空购物车并重定向回当前页
+    // 2. 增强后的结算逻辑：先做全局库存检查，全部通过后再扣减库存并清空购物车
     if ("1".equals(request.getParameter("checkout"))) {
-        cartDAO.clearCart(loginUser);
-        response.sendRedirect("cart.jsp?success=1");
-        return;
+        List<Book> checkoutItems = cartDAO.getCartItems(loginUser);
+        boolean isStockEnough = true;
+
+        // 【第一阶段：前置整体校验】
+        for (Book b : checkoutItems) {
+            int currentStock = bookDAO.getStockById(b.getId());
+            int countInCart = b.getStock(); // 借用 b.getStock() 代表购物车里的购买数量
+
+            if (currentStock < countInCart) {
+                isStockEnough = false;
+                stockErrorMsg = "结算失败！商品【" + b.getBookName() + "】库存不足（当前系统库存: " + currentStock + " 本，您购买了: " + countInCart + " 本）。请调整数量。";
+                break; // 只要有任意一本书库存不够，直接终止全部结算过程，防止部分扣减
+            }
+        }
+
+        // 【第二阶段：根据校验结果处理】
+        if (isStockEnough) {
+            // 所有商品库存充足，开始循环执行实际扣减
+            for (Book b : checkoutItems) {
+                bookDAO.reduceStock(b.getId(), b.getStock());
+            }
+            // 清空当前用户的购物车记录
+            cartDAO.clearCart(loginUser);
+            // 重定向，携带成功标志
+            response.sendRedirect("cart.jsp?success=1");
+            return;
+        }
     }
 
-    // 3. 获取用户当前的购物车商品列表
+    // 3. 获取用户当前的购物车商品列表（若因为库存被拦截，items会完整保留并回显）
     List<Book> items = cartDAO.getCartItems(loginUser);
 %>
 <html>
@@ -85,5 +111,45 @@
     <% } %>
     <p style="text-align: center; margin-top: 20px;"><a href="index" style="color: #4299e1; text-decoration: none;">⬅️ 返回书店首页</a></p>
 </div>
+
+<%-- 🌟 新增：如果发生了库存不足错误，输出隐藏域供外部 JS 组件读取展示 --%>
+<% if (stockErrorMsg != null) { %>
+<input type="hidden" id="stockErrorInput" value="<%= stockErrorMsg %>">
+<% } %>
+
+<script>
+    // 页面完全加载后执行系统的全局高亮提示组件
+    window.addEventListener('DOMContentLoaded', function() {
+        var errorInput = document.getElementById('stockErrorInput');
+        if (errorInput && errorInput.value) {
+            // 动态构建美观高级的通知弹窗
+            var alertBox = document.createElement('div');
+            alertBox.style.position = 'fixed';
+            alertBox.style.top = '25px';
+            alertBox.style.left = '50%';
+            alertBox.style.transform = 'translateX(-50%)';
+            alertBox.style.backgroundColor = '#e53e3e'; /* 精确呼应你系统自带的深红主题色 */
+            alertBox.style.color = '#ffffff';
+            alertBox.style.padding = '14px 28px';
+            alertBox.style.borderRadius = '6px';
+            alertBox.style.boxShadow = '0 10px 25px rgba(229, 62, 62, 0.3)';
+            alertBox.style.zIndex = '9999';
+            alertBox.style.fontSize = '15px';
+            alertBox.style.fontWeight = 'bold';
+            alertBox.style.transition = 'all 0.4s ease';
+            alertBox.style.border = '1px solid #c53030';
+            alertBox.innerHTML = '⚠️ ' + errorInput.value;
+
+            document.body.appendChild(alertBox);
+
+            // 4.5 秒后平滑移出并淡出销毁
+            setTimeout(function() {
+                alertBox.style.opacity = '0';
+                alertBox.style.top = '10px';
+                setTimeout(function() { alertBox.remove(); }, 400);
+            }, 4500);
+        }
+    });
+</script>
 </body>
 </html>

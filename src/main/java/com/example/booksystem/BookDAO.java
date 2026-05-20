@@ -109,4 +109,32 @@ public class BookDAO {
             return ps.executeUpdate() > 0;
         } catch (Exception e) { e.printStackTrace(); return false; }
     }
+
+    // --- 🌟 新增：根据书籍ID获取当前最新的数据库实际库存 ---
+    public int getStockById(int id) {
+        int stock = 0;
+        String sql = "SELECT stock FROM books WHERE id = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    stock = rs.getInt("stock");
+                }
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return stock;
+    }
+
+    // --- 🌟 新增：扣减指定书籍的库存 ---
+    public boolean reduceStock(int id, int amount) {
+        String sql = "UPDATE books SET stock = stock - ? WHERE id = ? AND stock >= ?";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, amount);
+            ps.setInt(2, id);
+            ps.setInt(3, amount);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) { e.printStackTrace(); return false; }
+    }
 }
