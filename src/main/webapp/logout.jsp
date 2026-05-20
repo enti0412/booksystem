@@ -18,6 +18,11 @@
         }
     }
 
-    // 5. 退出后，重定向回到首页看效果
-    response.sendRedirect("index.jsp");
+    // 🌟 核心新增：强力清除服务器 Session 内存中的所有状态（包括 loginUser、userRole 等）
+    // 这样重新进官网或任何页面时，服务器都会彻底清空你的身份
+    session.invalidate();
+
+    // 🌟 优化过渡体验：退出登录后，直接将用户重定向送回“书店官网大厅”控制器
+    // 此时官网就会完美、干净地显示为 [游客模式] 了！
+    response.sendRedirect("HomeServlet");
 %>

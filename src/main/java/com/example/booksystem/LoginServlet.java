@@ -45,6 +45,7 @@ public class LoginServlet extends HttpServlet {
                 if (loginAccount != null) {
                     HttpSession session = request.getSession();
                     session.setAttribute("userRole", loginAccount.getRole());
+                    session.setAttribute("loginUser", userParam);
                 }
 
                 // --- 保持你原有的自动登录 Cookie 逻辑不变 ---
