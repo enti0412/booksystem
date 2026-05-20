@@ -1,11 +1,12 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ page import="com.example.booksystem.User, com.example.booksystem.UserDAO" %>
 <%
-    // 1. 验证管理员权限（防止普通用户通过 URL 直接偷渡进来）
+    // 1. 🌟 验证管理员权限（同时允许 root 用户和具有 admin 角色权限的用户进入）
     String loginUser = (String) request.getAttribute("loginUser");
-    // 如果你的 LoginFilter 存的是 Session 或者是 root 字符串，这里做相应校验
-    // 暂时采用简单粗暴但有效的判断，如果不是管理员，重定向回首页
-    if (loginUser != null && !"root".equals(loginUser)) {
+    String userRole = (String) session.getAttribute("userRole");
+
+    // 如果既不是 root 用户，session 里也没有 admin 角色，才拦截重定向
+    if (!"root".equals(loginUser) && !"admin".equals(userRole)) {
         response.sendRedirect("index");
         return;
     }
@@ -45,7 +46,7 @@
 </head>
 <body>
 <div class="edit-container">
-    <h2>👥 编辑用户资料</h2>
+    <h2>👥 编辑 user 资料</h2>
     <form action="UpdateUserServlet" method="post">
         <input type="hidden" name="id" value="<%= u.getId() %>">
 

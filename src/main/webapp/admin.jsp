@@ -5,6 +5,7 @@
     String loginUser = (userObj != null) ? userObj.toString() : null;
     String userRole = (String) session.getAttribute("userRole");
 
+    // 🌟 核心权限修改：只要用户名是 "root" 或者 session 角色是 "admin"，就允许留在这个页面
     if (!"root".equals(loginUser) && !"admin".equals(userRole)) {
         response.sendRedirect("index");
         return;
