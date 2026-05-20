@@ -71,9 +71,7 @@
         还没有账号？<a href="register.jsp">立即注册</a>
     </div>
 
-    <div class="welcome-link">
-        <a href="welcome.html">✨ 了解博库书店 (进入欢迎引导页)</a>
-    </div>
+
 </div>
 </body>
 </html>

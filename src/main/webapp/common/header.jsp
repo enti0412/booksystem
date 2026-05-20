@@ -5,17 +5,21 @@
 --%>
 <div style="background-color: #2c3e50; color: white; padding: 20px; position: relative; font-family: 'Microsoft YaHei', sans-serif;">
 
-    <div style="position: absolute; right: 20px; top: 20px; font-size: 14px;">
+    <div style="position: absolute; right: 20px; top: 20px; font-size: 14px; display: flex; align-items: center; gap: 12px;">
         <%
             // 这里的 loginUser 是从 index.jsp 传过来的
             if (loginUser != null) {
         %>
         <span>欢迎您，<strong style="color: #f1c40f;"><%= loginUser %></strong></span>
-        <span style="margin: 0 10px;">|</span>
+        <span style="opacity: 0.5;">|</span>
         <a href="logout.jsp" style="color: #ecf0f1; text-decoration: none;">退出登录</a>
         <% } else { %>
         <a href="login.jsp" style="color: white; text-decoration: none; border: 1px solid white; padding: 5px 12px; border-radius: 4px;">立即登录</a>
         <% } %>
+
+        <span style="opacity: 0.5;">|</span>
+        <%-- 🌟 精准挂载全新的 explore.html 盲盒页面，target="_blank" 在新标签页优雅打开 --%>
+        <a href="${pageContext.request.contextPath}/explore.html" target="_blank" style="color: #38bdf8; text-decoration: none; font-weight: bold; background: rgba(56, 189, 248, 0.1); padding: 4px 12px; border-radius: 15px; border: 1px solid rgba(56, 189, 248, 0.3);">🎁 专属图书盲盒</a>
     </div>
 
     <div style="text-align: center;">

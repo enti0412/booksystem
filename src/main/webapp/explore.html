@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>探索新奇 - 博库网上书店</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+        .container { text-align: center; max-width: 600px; background: rgba(30, 41, 59, 0.7); padding: 40px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 20px 50px rgba(0,0,0,0.3); backdrop-filter: blur(10px); }
+        h1 { font-size: 2.2rem; margin-top: 0; color: #38bdf8; letter-spacing: 2px; }
+        p.desc { color: #94a3b8; font-size: 1rem; margin-bottom: 30px; }
+
+        /* 盲盒展示区 */
+        .box-area { height: 180px; display: flex; align-items: center; justify-content: center; margin-bottom: 30px; }
+        .blind-box { font-size: 5rem; cursor: pointer; transition: transform 0.3s ease; animation: float 3s ease-in-out infinite; }
+        .blind-box:hover { transform: scale(1.1) rotate(5deg); }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* 抽取结果样式 */
+        .result-card { display: none; animation: fadeIn 0.5s ease forwards; }
+        .book-title { font-size: 1.6rem; color: #f1c40f; font-weight: bold; margin-bottom: 10px; }
+        .book-quote { font-style: italic; color: #cbd5e1; line-height: 1.6; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; border-left: 4px solid #38bdf8; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* 按钮组 */
+        .btn { display: inline-block; padding: 12px 30px; font-size: 1rem; font-weight: bold; border: none; border-radius: 25px; cursor: pointer; transition: all 0.3s ease; text-decoration: none; margin: 10px; }
+        .btn-draw { background: #38bdf8; color: #0f172a; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4); }
+        .btn-draw:hover { background: #7dd3fc; transform: translateY(-2px); }
+        .btn-close { background: rgba(255, 255, 255, 0.1); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.2); }
+        .btn-close:hover { background: rgba(255, 255, 255, 0.2); color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎁 博库书海·今日盲盒</h1>
+    <p class="desc">不知道读什么？来为自己抽取一本今日专属的灵魂读物吧！</p>
+
+    <div class="box-area">
+        <div id="box-emoji" class="blind-box" onclick="drawBook()">📦</div>
+
+        <div id="result-area" class="result-card">
+            <div class="book-title" id="res-title">《解忧杂货店》</div>
+            <p class="book-quote" id="res-quote">“其实每个寻找答案的人，内心深处早已有了解答。”</p>
+        </div>
+    </div>
+
+    <div>
+        <button id="draw-btn" class="btn btn-draw" onclick="drawBook()">✨ 抽取今日盲盒</button>
+        <button class="btn btn-close" onclick="window.close()">↩️ 返回书店首页</button>
+    </div>
+</div>
+
+<script>
+    // 预设的高质量书籍库
+    const pool = [
+        { title: "《三体》", quote: "“弱小和无知不是生存的障碍，傲慢才是。” —— 给喜欢科幻与宏大宇宙的你。" },
+        { title: "《解忧杂货店》", quote: "“其实每个寻找答案的人，内心深处早已有了解答。” —— 给需要心灵治愈的你。" },
+        { title: "《百年孤独》", quote: "“生命中曾经有过的所有灿烂，终究都需要用寂寞来偿还。” —— 给喜欢深度文学的你。" },
+        { title: "《活着》", quote: "“人是为了活着本身而活着的，而不是为了活着之外的任何事物而活着。” —— 给感悟生命韧性的你。" },
+        { title: "《小王子》", quote: "“真正重要的东西，用眼睛是看不见的，必须用心里去看。” —— 给保持纯真童心的你。" }
+    ];
+
+    function drawBook() {
+        const emoji = document.getElementById('box-emoji');
+        const result = document.getElementById('result-area');
+        const drawBtn = document.getElementById('draw-btn');
+
+        // 播放震动动画
+        emoji.style.animation = 'none';
+        emoji.offsetHeight; // 触发重绘
+        emoji.style.transform = 'scale(1.2)';
+
+        setTimeout(() => {
+            // 随机抽取
+            const randomIndex = Math.floor(Math.random() * pool.length);
+            document.getElementById('res-title').innerText = pool[randomIndex].title;
+            document.getElementById('res-quote').innerText = pool[randomIndex].quote;
+
+            // 隐藏盒子，显示结果
+            emoji.style.display = 'none';
+            result.style.display = 'block';
+            drawBtn.innerText = "🔄 换一本抽取";
+        }, 300);
+    }
+</script>
+
+</body>
+</html>
