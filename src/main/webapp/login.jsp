@@ -70,8 +70,6 @@
     <div class="register-link">
         还没有账号？<a href="register.jsp">立即注册</a>
     </div>
-
-
 </div>
 </body>
 </html>
