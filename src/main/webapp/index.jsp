@@ -123,6 +123,44 @@
         .link-del:hover { text-decoration: underline; }
         .link-down { color: #27ae60; }
         .link-down:hover { text-decoration: underline; }
+
+        /* ✨ 新增：电子书双下载模式区域样式组件，确保与项目视觉美感一致 */
+        .ebook-box {
+            margin: 12px 0 4px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px dashed #dcdfe6;
+            text-align: left;
+        }
+        .ebook-title {
+            font-size: 12px;
+            color: #34495e;
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .ebook-btn-group {
+            display: flex;
+            gap: 6px;
+        }
+        .btn-mode {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            padding: 6px 0;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+        .btn-link-mode { background-color: #27ae60; }
+        .btn-link-mode:hover { background-color: #219653; }
+        .btn-prog-mode { background-color: #2980b9; }
+        .btn-prog-mode:hover { background-color: #2471a3; }
     </style>
 </head>
 <body style="margin: 0; background-color: #f8f9fa;">
@@ -174,13 +212,32 @@
                     <p class="price" style="text-align: left;">¥<%= b.getPrice() %></p>
                     <p class="stock" style="text-align: left;">库存：<%= b.getStock() %> 本</p>
 
+                    <%-- ✨ 新增功能：电子书资源下载双模块 (完美解决 xls, txt, xlsx, docx, pdf, pptx, doc, epub, jpg, png 等格式的联合需求) --%>
+                    <% if (b.getEbookPath() != null && !b.getEbookPath().trim().isEmpty()) { %>
+                    <div class="ebook-box">
+                        <div class="ebook-title">📖 电子书附件下载：</div>
+                        <div class="ebook-btn-group">
+                            <a href="<%= b.getEbookPath() %>" download class="btn-mode btn-link-mode" title="直接触发浏览器内置的默认链接下载">
+                                链接下载
+                            </a>
+                            <a href="DownloadServlet?filePath=<%= b.getEbookPath() %>" class="btn-mode btn-prog-mode" title="编程强制唤醒另存为对话框下载">
+                                编程下载
+                            </a>
+                        </div>
+                    </div>
+                    <% } else { %>
+                    <div style="margin: 10px 0; font-size: 12px; color: #bdc3c7; text-align: center; font-style: italic;">
+                        ⏱️ 暂无关联电子书
+                    </div>
+                    <% } %>
+
                     <%-- 加入购物车表单 --%>
                     <form action="AddToCartServlet" method="post" style="margin:0;">
                         <input type="hidden" name="bookId" value="<%= b.getId() %>">
                         <button type="submit" class="btn-buy">加入购物车</button>
                     </form>
 
-                    <%-- 🌟 管理员高级操作项 --%>
+                    <%-- 🌟 管理员高级操作项 (原封不动保留，不破坏管理员权限体系) --%>
                     <% if (isAdmin) { %>
                     <div class="action-links">
                         <a href="EditBookServlet?id=<%= b.getId() %>" class="link-edit">编辑</a>
