@@ -59,6 +59,33 @@ public class UserDAO {
         } catch (Exception e) { e.printStackTrace(); }
         return list;
     }
+    // ==================== 新增功能：根据关键字模糊搜索用户 ====================
+    public List<User> searchUsers(String keyword) {
+        List<User> list = new ArrayList<>();
+        // 匹配用户名(username)或者系统角色(role)
+        String sql = "SELECT * FROM user WHERE username LIKE ? OR role LIKE ?";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            String matchPattern = "%" + keyword.trim() + "%";
+            ps.setString(1, matchPattern);
+            ps.setString(2, matchPattern);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new User(
+                            rs.getInt("id"),
+                            rs.getString("username"),
+                            rs.getString("password"),
+                            rs.getString("role")
+                    ));
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
 
     // 修改用户信息 (U)
     public boolean updateUser(User u) {

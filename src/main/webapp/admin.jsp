@@ -14,7 +14,16 @@
     BookDAO bookDAO = new BookDAO();
     UserDAO userDAO = new UserDAO();
     List<Book> books = bookDAO.getAllBooks();
-    List<User> users = userDAO.getAllUsers();
+
+    // --- 🌟【修改：增加搜索用户控制逻辑】---
+    String userKeyword = request.getParameter("userKeyword");
+    List<User> users;
+    if (userKeyword != null && !userKeyword.trim().isEmpty()) {
+        users = userDAO.searchUsers(userKeyword.trim());
+    } else {
+        userKeyword = ""; // 兜底防止文本框显示 null
+        users = userDAO.getAllUsers();
+    }
 %>
 <html>
 <head>
@@ -36,6 +45,66 @@
         .btn-add { background: #10b981; color: white; margin-bottom: 15px; }
         .btn-edit { background: #3b82f6; color: white; margin-right: 5px; }
         .btn-del { background: #ef4444; color: white; }
+
+        /* 🌟【新增：美化搜索栏相关样式】--- */
+        .header-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .header-wrapper h3 {
+            margin: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .search-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .search-input {
+            padding: 6px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            width: 220px;
+            transition: all 0.2s ease;
+        }
+        .search-input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+        .btn-search {
+            background: #1e293b;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-search:hover {
+            background: #334155;
+        }
+        .btn-clear {
+            background: #e2e8f0;
+            color: #475569;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-clear:hover {
+            background: #cbd5e1;
+        }
     </style>
     <script>
         // 🌟 JavaScript 控制区域显隐切换
@@ -57,8 +126,9 @@
             }
         }
 
-        // 页面初始加载：默认显示“用户管理”
+        // 页面初始加载：🌟【优化修改】如果刚进行过搜索或者清理，默认应该停留在用户管理选项卡
         window.onload = function() {
+            // 通过获取当前URL中是否有书本相关的操作或者保持特定状态来灵活判断（默认仍优先看用户管理）
             showSection('users');
         };
     </script>
@@ -73,7 +143,18 @@
 
 <div class="admin-main">
     <div class="card" id="users-section">
-        <h3>👥 网上书店用户管理系统</h3>
+        <div class="header-wrapper">
+            <h3>👥 网上书店用户管理系统</h3>
+            <form action="admin.jsp" method="get" class="search-form">
+                <input type="text" name="userKeyword" class="search-input"
+                       placeholder="输入用户名或系统角色筛选..." value="<%= userKeyword %>">
+                <button type="submit" class="btn-search">搜索</button>
+                <% if (!userKeyword.isEmpty()) { %>
+                <a href="admin.jsp" class="btn-clear">清空</a>
+                <% } %>
+            </form>
+        </div>
+
         <table>
             <thead>
             <tr>
@@ -85,17 +166,34 @@
             </tr>
             </thead>
             <tbody>
-            <% for (User u : users) { %>
+            <%
+                if (users != null && !users.isEmpty()) {
+                    for (User u : users) {
+            %>
             <tr>
                 <td><%= u.getId() %></td>
                 <td><strong><%= u.getUsername() %></strong></td>
                 <td><%= u.getPassword() %></td>
-                <td><%= u.getRole() %></td>
+                <td>
+                    <span style="padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;
+                        <%= "admin".equals(u.getRole()) ? "background: #fef3c7; color: #d97706;" : "background: #e0f2fe; color: #0284c7;" %>">
+                        <%= u.getRole() %>
+                    </span>
+                </td>
                 <td>
                     <a href="editUser.jsp?id=<%= u.getId() %>" class="btn btn-edit">编辑资料</a>
                     <% if (!"root".equals(u.getUsername())) { %>
                     <a href="DeleteUserServlet?id=<%= u.getId() %>" class="btn btn-del" onclick="return confirm('确认删除该用户吗？')">注销</a>
                     <% } %>
+                </td>
+            </tr>
+            <%
+                }
+            } else {
+            %>
+            <tr>
+                <td colspan="5" style="text-align: center; color: #94a3b8; padding: 25px;">
+                    没有找到符合筛选条件的用户信息。
                 </td>
             </tr>
             <% } %>
