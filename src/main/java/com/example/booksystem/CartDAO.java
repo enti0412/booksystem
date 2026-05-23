@@ -43,16 +43,24 @@ public class CartDAO {
 
     public List<Book> getCartItems(String username) {
         List<Book> list = new ArrayList<>();
+        // 1. 保持 SQL 不变，b.* 已经包含了新增加的 ebook_path 字段
         String sql = "SELECT b.*, c.quantity FROM cart c JOIN books b ON c.book_id = b.id WHERE c.username=?";
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    // 我们借用 stock 代表购物车中的购买数量
-                    list.add(new Book(rs.getInt("id"), rs.getString("book_name"),
-                            rs.getString("author"), rs.getDouble("price"),
-                            rs.getInt("quantity"), rs.getString("image_path")));
+                    // 2. 传入第 7 个参数 rs.getString("ebook_path")，对齐修改后的 Book 全参构造函数
+                    // 3. 严格保留您原有的注释和逻辑：借用 stock 代表购物车中的购买数量 (rs.getInt("quantity"))
+                    list.add(new Book(
+                            rs.getInt("id"),
+                            rs.getString("book_name"),
+                            rs.getString("author"),
+                            rs.getDouble("price"),
+                            rs.getInt("quantity"), // 保持原有逻辑
+                            rs.getString("image_path"),
+                            rs.getString("ebook_path") // 修复报错：传入新增加的电子书路径
+                    ));
                 }
             }
         } catch (Exception e) { e.printStackTrace(); }

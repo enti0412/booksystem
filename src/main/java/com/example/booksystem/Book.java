@@ -1,4 +1,5 @@
 package com.example.booksystem;
+
 public class Book {
     private int id;
     private String bookName;
@@ -6,18 +7,23 @@ public class Book {
     private double price;
     private int stock;
     private String imagePath;
+    private String ebookPath; // 新增电子书附件路径字段
+
     // 无参构造（JavaBean必须有）
     public Book() {}
+
     // 全参构造（方便创建对象）
-    public Book(int id, String bookName, String author, double price, int stock, String imagePath) {
+    public Book(int id, String bookName, String author, double price, int stock, String imagePath, String ebookPath) {
         this.id = id;
         this.bookName = bookName;
         this.author = author;
         this.price = price;
         this.stock = stock;
         this.imagePath = imagePath;
+        this.ebookPath = ebookPath; // 初始化新增字段
     }
-    // --- Getter 和 Setter (必须写，IDEA可以用 Alt+Insert 自动生成) ---
+
+    // --- Getter 和 Setter ---
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getBookName() { return bookName; }
@@ -30,4 +36,7 @@ public class Book {
     public void setStock(int stock) { this.stock = stock; }
     public String getImagePath() { return imagePath; }
     public void setImagePath(String imagePath) { this.imagePath = imagePath; }
+
+    public String getEbookPath() { return ebookPath; }
+    public void setEbookPath(String ebookPath) { this.ebookPath = ebookPath; }
 }

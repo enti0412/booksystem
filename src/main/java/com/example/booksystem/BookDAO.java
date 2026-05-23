@@ -22,18 +22,23 @@ public class BookDAO {
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                Book book = new Book(rs.getInt("id"), rs.getString("book_name"),
-                        rs.getString("author"), rs.getDouble("price"),
-                        rs.getInt("stock"), rs.getString("image_path"));
+                Book book = new Book(
+                        rs.getInt("id"),
+                        rs.getString("book_name"),
+                        rs.getString("author"),
+                        rs.getDouble("price"),
+                        rs.getInt("stock"),
+                        rs.getString("image_path"),
+                        rs.getString("ebook_path") // 映射新字段
+                );
                 list.add(book);
             }
         } catch (Exception e) { e.printStackTrace(); }
         return list;
     }
 
-    // 🌟 修改后新增的方法：根据关键字搜索书名或作者 (用于前台首页搜索功能)
+    // 根据关键字搜索书名或作者
     public List<Book> searchBooks(String keyword) {
-        // 如果关键字为空，则默认查询所有商品
         if (keyword == null || keyword.trim().isEmpty()) {
             return getAllBooks();
         }
@@ -45,9 +50,15 @@ public class BookDAO {
             ps.setString(2, "%" + keyword + "%");
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Book book = new Book(rs.getInt("id"), rs.getString("book_name"),
-                            rs.getString("author"), rs.getDouble("price"),
-                            rs.getInt("stock"), rs.getString("image_path"));
+                    Book book = new Book(
+                            rs.getInt("id"),
+                            rs.getString("book_name"),
+                            rs.getString("author"),
+                            rs.getDouble("price"),
+                            rs.getInt("stock"),
+                            rs.getString("image_path"),
+                            rs.getString("ebook_path") // 映射新字段
+                    );
                     list.add(book);
                 }
             }
@@ -67,7 +78,7 @@ public class BookDAO {
 
     // 3. 新增 (C)
     public boolean addBook(Book book) {
-        String sql = "INSERT INTO books (book_name, author, price, stock, image_path) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO books (book_name, author, price, stock, image_path, ebook_path) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, book.getBookName());
@@ -75,11 +86,12 @@ public class BookDAO {
             ps.setDouble(3, book.getPrice());
             ps.setInt(4, book.getStock());
             ps.setString(5, book.getImagePath());
+            ps.setString(6, book.getEbookPath()); // 存入电子书路径（可为NULL）
             return ps.executeUpdate() > 0;
         } catch (Exception e) { e.printStackTrace(); return false; }
     }
 
-    // --- 🌟 保留：根据 ID 查单本 (用于编辑回显) ---
+    // 根据 ID 查单本 (用于编辑回显)
     public Book getBookById(int id) {
         String sql = "SELECT * FROM books WHERE id = ?";
         try (Connection conn = getConnection();
@@ -87,16 +99,22 @@ public class BookDAO {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return new Book(rs.getInt("id"), rs.getString("book_name"),
-                            rs.getString("author"), rs.getDouble("price"),
-                            rs.getInt("stock"), rs.getString("image_path"));
+                    return new Book(
+                            rs.getInt("id"),
+                            rs.getString("book_name"),
+                            rs.getString("author"),
+                            rs.getDouble("price"),
+                            rs.getInt("stock"),
+                            rs.getString("image_path"),
+                            rs.getString("ebook_path") // 映射新字段
+                    );
                 }
             }
         } catch (Exception e) { e.printStackTrace(); }
         return null;
     }
 
-    // --- 🌟 保留：更新书籍 (U) ---
+    // 更新书籍 (U)
     public boolean updateBook(Book book) {
         String sql = "UPDATE books SET book_name=?, author=?, price=?, stock=? WHERE id=?";
         try (Connection conn = getConnection();
@@ -110,7 +128,7 @@ public class BookDAO {
         } catch (Exception e) { e.printStackTrace(); return false; }
     }
 
-    // --- 🌟 新增：根据书籍ID获取当前最新的数据库实际库存 ---
+    // 根据书籍ID获取库存
     public int getStockById(int id) {
         int stock = 0;
         String sql = "SELECT stock FROM books WHERE id = ?";
@@ -126,7 +144,7 @@ public class BookDAO {
         return stock;
     }
 
-    // --- 🌟 新增：扣减指定书籍的库存 ---
+    // 扣减库存
     public boolean reduceStock(int id, int amount) {
         String sql = "UPDATE books SET stock = stock - ? WHERE id = ? AND stock >= ?";
         try (Connection conn = getConnection();
