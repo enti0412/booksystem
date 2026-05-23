@@ -65,6 +65,10 @@
         .nav-admin { background-color: #fef0f0; color: #d35400 !important; border: 1px solid #fde2e2; }
         .nav-admin:hover { background-color: #fde2e2; transform: translateX(3px); }
 
+        /* 🌟 新增：Customer专属后台入口视觉样式，与整体风格完美配套统一 */
+        .nav-customer { background-color: #ebf5fb; color: #2980b9 !important; border: 1px solid #d4e6f1; }
+        .nav-customer:hover { background-color: #d4e6f1; transform: translateX(3px); }
+
         .content { flex: 1; padding: 0; }
         .book-grid { display: flex; flex-wrap: wrap; gap: 25px; margin-top: 25px; }
 
@@ -174,9 +178,13 @@
 
         <a href="cart.jsp" class="nav-item nav-cart">🛒 我的购物车</a>
 
+        <%-- 🌟 核心修改点：根据当前身份，动态渲染管理入口或个人中心入口，不破坏任何原本功能 --%>
         <% if (isAdmin) { %>
         <div class="sidebar-title" style="margin-top: 20px; border-bottom: 2px solid #e74c3c;">管理中心</div>
         <a href="admin.jsp" class="nav-item nav-admin">⚙️ 后台管理</a>
+        <% } else if (loginUser != null) { %>
+        <div class="sidebar-title" style="margin-top: 20px; border-bottom: 2px solid #3498db;">用户中心</div>
+        <a href="customer_profile.jsp" class="nav-item nav-customer">👤 个人中心</a>
         <% } %>
     </aside>
 
