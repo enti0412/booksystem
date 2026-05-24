@@ -25,17 +25,36 @@ public class CharacterEncodingFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
 
-        // 1. 统一设置请求与响应的编码
+        // 1. 统一设置请求的编码，防止接收表单参数时产生中文乱码
         req.setCharacterEncoding("UTF-8");
-        res.setContentType("text/html;charset=UTF-8");
-        res.setCharacterEncoding("UTF-8");
 
-        // 2. 放行，流向下一个过滤器
+        // 2. 获取当前请求的 URI 路径（例如：/BookSystem/ebooks/abc.pdf）
+        String uri = req.getRequestURI();
+
+        // 3. 【核心修复点】判断是否为静态资源或电子书下载路径
+        // 如果访问的是 ebooks 文件夹、images 文件夹，或者常见的静态资源后缀，则不强制设置响应类型为 text/html
+        boolean isStaticResource = uri.contains("/ebooks/")
+                || uri.contains("/images/")
+                || uri.endsWith(".css")
+                || uri.endsWith(".js")
+                || uri.endsWith(".jpg")
+                || uri.endsWith(".png")
+                || uri.endsWith(".pdf");
+
+        if (!isStaticResource) {
+            // 普通的 Servlet 请求和 JSP 页面，依然强制设置 text/html 类型，确保网页不乱码
+            res.setContentType("text/html;charset=UTF-8");
+        } else {
+            // 如果是电子书等静态资源，交给 Tomcat 自动识别文件真实的 MIME 类型（不设置任何 res.setContentType）
+            res.setCharacterEncoding("UTF-8");
+        }
+
+        // 4. 放行请求，传递给下一个过滤器或 Servlet
         chain.doFilter(request, response);
     }
 
     @Override
     public void destroy() {
-        // 销毁逻辑
+        // 销毁逻辑，此处无需特异性配置
     }
 }
