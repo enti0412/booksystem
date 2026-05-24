@@ -20,7 +20,7 @@
 
             java.util.concurrent.atomic.AtomicInteger onlineCount = (java.util.concurrent.atomic.AtomicInteger) application.getAttribute("activeUsers");
 
-            int countNum = (onlineCount != null) ? onlineCount.get() : 0; // 默认低保为1人
+            int countNum = (onlineCount != null) ? onlineCount.get() : 1; // 默认低保为1人
 
         %>
 
