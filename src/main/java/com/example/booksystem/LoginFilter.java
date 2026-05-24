@@ -10,7 +10,7 @@ import java.net.URLDecoder;
 
 /**
  * 登录状态与自动登录恢复过滤器
- * 负责从 Cookie 中恢复登录状态。如果 Session 丢失，自动查库补全用户的 username 和 role 到 Session 中。
+ * 负责从 Cookie 中恢复登录状态。如果 Session 丢失或用户名被修改，自动查库补全用户的 username 和 role 到 Session 中。
  */
 @WebFilter(filterName = "02_LoginFilter", urlPatterns = "/*")
 public class LoginFilter implements Filter {
@@ -41,20 +41,25 @@ public class LoginFilter implements Filter {
             }
         }
 
-        // 2. 核心闭环：如果 Cookie 存在有效用户名，但当前的 Session 却为空（如浏览器关闭后重新打开）
-        if (loginUser != null && session.getAttribute("loginUser") == null) {
+        // 2. 核心闭环与实时同步改进：
+        // 条件一：Cookie 存在有效用户名，但当前的 Session 却为空（如浏览器关闭后重新打开）
+        // 条件二：🌟【新增同步逻辑】Cookie 里的最新用户名与当前 Session 缓存的用户名不一致（说明用户刚修改了用户名）
+        boolean isSessionEmpty = (session.getAttribute("loginUser") == null);
+        boolean isUsernameChanged = (loginUser != null && !isSessionEmpty && !loginUser.equals(session.getAttribute("loginUser")));
+
+        if (loginUser != null && (isSessionEmpty || isUsernameChanged)) {
             try {
-                // 调用现有的 UserDAO 查库，实时补全 Session 状态，防伪造、防权限丢失
+                // 调用现有的 UserDAO 查库，实时补全/刷新 Session 状态，防伪造、防权限丢失
                 UserDAO userDAO = new UserDAO();
                 User userEntity = userDAO.getUserByUsername(loginUser);
                 if (userEntity != null) {
-                    // 同步补写回 Session，确保后续的 AdminAuthFilter 能够秒速读取到角色
+                    // 同步补写或更新回 Session，确保后续的 AdminAuthFilter 以及页面能够秒速读取到最新的正确状态
                     session.setAttribute("loginUser", userEntity.getUsername());
                     session.setAttribute("userRole", userEntity.getRole());
-                    System.out.println("[自动登录安全链] 已成功为用户 " + loginUser + " 恢复角色状态: " + userEntity.getRole());
+                    System.out.println("[自动登录安全链] 已成功为修改或恢复后的用户 " + loginUser + " 同步角色状态: " + userEntity.getRole());
                 }
             } catch (Exception e) {
-                System.err.println("[自动登录安全链] 恢复用户状态失败: " + e.getMessage());
+                System.err.println("[自动登录安全链] 同步用户状态失败: " + e.getMessage());
                 e.printStackTrace();
             }
         }

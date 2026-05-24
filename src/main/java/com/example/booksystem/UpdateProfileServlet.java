@@ -1,11 +1,11 @@
 package com.example.booksystem;
-
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession; // 🌟 引入HttpSession类
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.sql.Connection;
@@ -112,6 +112,10 @@ public class UpdateProfileServlet extends HttpServlet {
                 nameCookie.setPath("/");
                 nameCookie.setMaxAge(7 * 24 * 60 * 60); // 默认保存7天有效期
                 response.addCookie(nameCookie);
+
+                // 🌟 【新增修复代码】：同步刷新 Session 域，确保整个浏览器的所有页面（包括首页和官网）能实时拿到最新的用户名
+                HttpSession session = request.getSession();
+                session.setAttribute("loginUser", newUsername);
 
                 // 刷新当前的 request 域，防止页面顶部校验报错
                 request.setAttribute("loginUser", newUsername);
