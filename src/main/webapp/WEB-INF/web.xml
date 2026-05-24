@@ -4,6 +4,16 @@
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
 
+    <listener>
+        <listener-class>com.example.booksystem.OnlineUserListener</listener-class>
+    </listener>
+    <listener>
+        <listener-class>com.example.booksystem.CartMonitorListener</listener-class>
+    </listener>
+    <listener>
+        <listener-class>com.example.booksystem.AccessLogListener</listener-class>
+    </listener>
+
     <welcome-file-list>
         <welcome-file>HomeServlet</welcome-file>
     </welcome-file-list>
