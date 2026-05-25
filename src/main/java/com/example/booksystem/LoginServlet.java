@@ -35,7 +35,8 @@ public class LoginServlet extends HttpServlet {
             String sql = "SELECT * FROM user WHERE username = ? AND password = ?";
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, userParam);
-            ps.setString(2, pwdParam);
+            // 🌟 安全加固：使用加密后的密码密文进行数据库比对，防止明文匹配
+            ps.setString(2, SecurityUtil.md5(pwdParam));
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
@@ -48,17 +49,29 @@ public class LoginServlet extends HttpServlet {
                     session.setAttribute("loginUser", userParam);
                 }
 
-                // --- 保持你原有的自动登录 Cookie 逻辑不变 ---
+                // --- 🌟 升级安全自动登录 Cookie 逻辑：下发用户名Cookie + 专属数字签名Cookie ---
                 Cookie nameCookie = new Cookie("auto_user", URLEncoder.encode(userParam, "UTF-8"));
                 nameCookie.setPath("/");
+
+                // 利用“用户名 + 服务器专属密钥”动态生成不可伪造的哈希令牌签名
+                String tokenSignature = SecurityUtil.md5(userParam + SecurityUtil.COOKIE_SALT);
+                Cookie signCookie = new Cookie("auto_sign", tokenSignature);
+                signCookie.setPath("/");
+
                 if (remember != null && remember.equals("on")) {
                     nameCookie.setMaxAge(7 * 24 * 60 * 60);
-                    System.out.println("用户勾选了自动登录，有效期7天");
+                    signCookie.setMaxAge(7 * 24 * 60 * 60); // 签名生命周期与用户名Cookie完全一致
+                    System.out.println("用户勾选了自动登录，安全令牌Cookie有效期7天");
                 } else {
                     nameCookie.setMaxAge(-1);
+                    signCookie.setMaxAge(-1);
                     System.out.println("用户未勾选，设置为会话Cookie");
                 }
+
+                // 将安全Cookie对同时响应给客户端浏览器
                 response.addCookie(nameCookie);
+                response.addCookie(signCookie);
+
                 response.sendRedirect("index");
             } else {
                 response.sendRedirect("login.jsp?error=1");

@@ -10,7 +10,7 @@ import java.net.URLDecoder;
 
 /**
  * 登录状态与自动登录恢复过滤器
- * 负责从 Cookie 中恢复登录状态。如果 Session 丢失或用户名被修改，自动查库补全用户的 username 和 role 到 Session 中。
+ * 负责从 Cookie 中恢复登录状态。如果 Session 丢失或用户名被修改，在签名安全校验通过后，自动查库补全用户的 username 和 role 到 Session 中。
  */
 @WebFilter(filterName = "02_LoginFilter", urlPatterns = "/*")
 public class LoginFilter implements Filter {
@@ -24,24 +24,42 @@ public class LoginFilter implements Filter {
 
         HttpServletRequest req = (HttpServletRequest) request;
         HttpSession session = req.getSession();
-        String loginUser = null;
+        String clientUser = null;
+        String clientSign = null;
 
-        // 1. 获取所有 Cookie 并解析出自动登录的用户名
+        // 1. 获取所有 Cookie 并分别解析出用户名和数字签名令牌
         Cookie[] cookies = req.getCookies();
         if (cookies != null) {
             for (Cookie c : cookies) {
                 if ("auto_user".equals(c.getName())) {
                     try {
                         // 读取时进行 URL 解码，保持与 LoginServlet 编码一致
-                        loginUser = URLDecoder.decode(c.getValue(), "UTF-8");
+                        clientUser = URLDecoder.decode(c.getValue(), "UTF-8");
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
+                } else if ("auto_sign".equals(c.getName())) {
+                    clientSign = c.getValue(); // 提取浏览器传回的防伪签名
                 }
             }
         }
 
-        // 2. 核心闭环与实时同步改进：
+        // 🌟 核心防篡改令牌安全校验：
+        // 只有当客户端传过来的用户名和签名都不为空，且服务端重算 MD5(clientUser + SALT) 与传上来的 clientSign 完全匹配，才能证明 Cookie 未被篡改。
+        boolean isTokenValid = false;
+        if (clientUser != null && clientSign != null) {
+            String serverExpectedSign = SecurityUtil.md5(clientUser + SecurityUtil.COOKIE_SALT);
+            if (serverExpectedSign.equals(clientSign)) {
+                isTokenValid = true; // 令牌签名比对一致，身份确属合法！
+            } else {
+                System.err.println("[安全性预警] 检测到非法的自动登录Cookie篡改企图！非法冒充用户名: " + clientUser);
+            }
+        }
+
+        // 2. 只有在签名令牌完全合法的状态下，才允许承认该Cookie身份
+        String loginUser = isTokenValid ? clientUser : null;
+
+        // 核心闭环与实时同步改进：
         // 条件一：Cookie 存在有效用户名，但当前的 Session 却为空（如浏览器关闭后重新打开）
         // 条件二：🌟【新增同步逻辑】Cookie 里的最新用户名与当前 Session 缓存的用户名不一致（说明用户刚修改了用户名）
         boolean isSessionEmpty = (session.getAttribute("loginUser") == null);
@@ -56,7 +74,7 @@ public class LoginFilter implements Filter {
                     // 同步补写或更新回 Session，确保后续的 AdminAuthFilter 以及页面能够秒速读取到最新的正确状态
                     session.setAttribute("loginUser", userEntity.getUsername());
                     session.setAttribute("userRole", userEntity.getRole());
-                    System.out.println("[自动登录安全链] 已成功为修改或恢复后的用户 " + loginUser + " 同步角色状态: " + userEntity.getRole());
+                    System.out.println("[自动登录安全链] 已成功为持有合法令牌的用户 " + loginUser + " 同步角色状态: " + userEntity.getRole());
                 }
             } catch (Exception e) {
                 System.err.println("[自动登录安全链] 同步用户状态失败: " + e.getMessage());

@@ -87,7 +87,8 @@ public class UpdateProfileServlet extends HttpServlet {
             psUpdate = conn.prepareStatement(sqlUpdate);
             if (isChangingPassword) {
                 psUpdate.setString(1, newUsername);
-                psUpdate.setString(2, newPassword);
+                // 🌟【重大漏洞修复】：使用 SecurityUtil.md5 转换普通用户修改的新密码，防止明文入库
+                psUpdate.setString(2, SecurityUtil.md5(newPassword));
                 psUpdate.setString(3, oldUsername);
             } else {
                 psUpdate.setString(1, newUsername);
@@ -113,7 +114,14 @@ public class UpdateProfileServlet extends HttpServlet {
                 nameCookie.setMaxAge(7 * 24 * 60 * 60); // 默认保存7天有效期
                 response.addCookie(nameCookie);
 
-                // 🌟 【新增修复代码】：同步刷新 Session 域，确保整个浏览器的所有页面（包括首页和官网）能实时拿到最新的用户名
+                // 🌟【同时修复自动登录防篡改令牌】：当用户名修改时，必须重新生成下发配对的安全签名 Cookie，否则自动登录系统会报警
+                String tokenSignature = SecurityUtil.md5(newUsername + SecurityUtil.COOKIE_SALT);
+                Cookie signCookie = new Cookie("auto_sign", tokenSignature);
+                signCookie.setPath("/");
+                signCookie.setMaxAge(7 * 24 * 60 * 60);
+                response.addCookie(signCookie);
+
+                // 🌟 同步刷新 Session 域，确保整个浏览器的所有页面（包括首页和官网）能实时拿到最新的用户名
                 HttpSession session = request.getSession();
                 session.setAttribute("loginUser", newUsername);
 

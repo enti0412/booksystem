@@ -14,7 +14,7 @@ public class UserDAO {
         return DriverManager.getConnection(url, user, pwd);
     }
 
-    // 🌟 新增：根据用户名获取用户对象，用于登录时取出角色(role)
+    // 根据用户名获取用户对象，用于登录时取出角色(role)
     public User getUserByUsername(String username) {
         String sql = "SELECT * FROM user WHERE username = ?";
         try (Connection conn = getConnection();
@@ -40,7 +40,8 @@ public class UserDAO {
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, userObj.getUsername());
-            ps.setString(2, userObj.getPassword());
+            // 安全加固：将明文密码转化为MD5密文再存储，解决明文存储隐患
+            ps.setString(2, SecurityUtil.md5(userObj.getPassword()));
             ps.setString(3, userObj.getRole() == null ? "customer" : userObj.getRole());
             return ps.executeUpdate() > 0;
         } catch (Exception e) { e.printStackTrace(); return false; }
@@ -59,7 +60,8 @@ public class UserDAO {
         } catch (Exception e) { e.printStackTrace(); }
         return list;
     }
-    // ==================== 新增功能：根据关键字模糊搜索用户 ====================
+
+    // ==================== 根据关键字模糊搜索用户 ====================
     public List<User> searchUsers(String keyword) {
         List<User> list = new ArrayList<>();
         // 匹配用户名(username)或者系统角色(role)
@@ -88,11 +90,25 @@ public class UserDAO {
     }
 
     // 修改用户信息 (U)
+    // 🌟 核心升级点：引入智能正则拦截，彻底切断管理员在后台编辑资料时的“二次加密漏洞”
     public boolean updateUser(User u) {
         String sql = "UPDATE user SET password=?, role=? WHERE id=?";
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, u.getPassword());
+
+            String finalPassword = u.getPassword();
+
+            // 使用正则表达式精确匹配 32 位十六进制特征 (包含数字 0-9 以及字母 a-f, A-F)
+            if (finalPassword != null && finalPassword.matches("^[a-fA-F0-9]{32}$")) {
+                // 情况 1：长度正好是 32 位且符合哈希特征，证明前端回显的是已加密的现有密文，直接保留原密码入库
+                System.out.println("[DAO安全卫士] 检测到传入密码已是密文，已拦截二次加密。");
+            } else {
+                // 情况 2：不符合 32 位哈希格式（如新设置的明文明字），触发标准的单向哈希加密
+                finalPassword = SecurityUtil.md5(finalPassword);
+                System.out.println("[DAO安全卫士] 检测到新明文密码输入，已转换为全新 MD5 密文存储。");
+            }
+
+            ps.setString(1, finalPassword);
             ps.setString(2, u.getRole());
             ps.setInt(3, u.getId());
             return ps.executeUpdate() > 0;
