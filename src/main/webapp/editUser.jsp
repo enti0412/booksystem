@@ -21,7 +21,7 @@
     }
 
     if (u == null) {
-        out.print("<script>alert('该用户不存在！'); window.location.href='admin.jsp';</script>");
+        System.out.print("<script>alert('该用户不存在！'); window.location.href='admin.jsp';</script>");
         return;
     }
 %>
