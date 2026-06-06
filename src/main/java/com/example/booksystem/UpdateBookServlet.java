@@ -33,6 +33,7 @@ public class UpdateBookServlet extends HttpServlet {
             // 4. 调用 DAO 执行更新逻辑
             boolean success = bookDAO.updateBook(book);
             if (success) {
+                BookServletContextListenner.refreshBooks(getServletContext());
                 System.out.println("书籍 ID:" + id + " 信息更新成功！");}
         } catch (Exception e) {
             e.printStackTrace();}

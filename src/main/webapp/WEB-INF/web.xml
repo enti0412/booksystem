@@ -13,6 +13,9 @@
     <listener>
         <listener-class>com.example.booksystem.AccessLogListener</listener-class>
     </listener>
+    <listener>
+        <listener-class>com.example.booksystem.BookServletContextListenner</listener-class>
+    </listener>
 
     <welcome-file-list>
         <welcome-file>HomeServlet</welcome-file>

@@ -205,6 +205,18 @@
             </jsp:include>
         </div>
 
+        <%-- 展示 ServletContext 缓存数据，验证 BookServletContextListenner 已生效 --%>
+        <%
+            java.util.List<com.example.booksystem.Book> cachedBooks =
+                (java.util.List<com.example.booksystem.Book>) application.getAttribute("cachedBooks");
+            int cachedCount = (cachedBooks != null) ? cachedBooks.size() : 0;
+        %>
+        <div style="margin: 10px 0; padding: 8px 16px; background: #ebf5fb; border-left: 4px solid #2980b9; border-radius: 4px; font-size: 13px; color: #2c3e50; display: flex; align-items: center; gap: 20px;">
+            <span>应用缓存(applicationScope.cachedBooks): <strong style="color: #2980b9;"><%= cachedCount %></strong> 本</span>
+            <span style="color: #bdc3c7;">|</span>
+            <span>本次查询(request.books): <strong style="color: #27ae60;"><%= books.size() %></strong> 本</span>
+        </div>
+
         <div class="book-grid">
             <% if (!books.isEmpty()) {
                 for (Book b : books) { %>

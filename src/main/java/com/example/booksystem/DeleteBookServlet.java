@@ -13,6 +13,8 @@ public class DeleteBookServlet extends HttpServlet {
         String idStr = request.getParameter("id");
         if (idStr != null) {
             bookDAO.deleteBook(Integer.parseInt(idStr));
+            // 删除成功后刷新 ServletContext 中的全局图书缓存
+            BookServletContextListenner.refreshBooks(getServletContext());
         }
         // 2. 删完后重新跳转到 /index，让页面重跑一遍查询逻辑
         response.sendRedirect("index");

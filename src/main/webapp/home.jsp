@@ -310,6 +310,17 @@
 
 <main class="container">
     <h2 class="section-title">镇店之宝 · 热门精选</h2>
+
+    <%-- 展示 ServletContext 缓存数据，验证 BookServletContextListenner 已生效 --%>
+    <%
+        java.util.List<com.example.booksystem.Book> cachedBooks =
+            (java.util.List<com.example.booksystem.Book>) application.getAttribute("cachedBooks");
+        int cachedCount = (cachedBooks != null) ? cachedBooks.size() : 0;
+    %>
+    <div style="text-align: center; margin-bottom: 25px; padding: 6px 20px; background: #ebf5fb; border-radius: 20px; display: inline-block; font-size: 13px; color: #2c3e50;">
+        应用缓存(applicationScope.cachedBooks): <strong style="color: #2980b9;"><%= cachedCount %></strong> 本图书已就绪
+    </div>
+
     <div class="book-grid">
         <%
             List<Map<String, Object>> featuredBooks = (List<Map<String, Object>>) request.getAttribute("featuredBooks");

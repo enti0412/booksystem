@@ -71,7 +71,10 @@ public class AddBookServlet extends HttpServlet {
         // 6. 调用 DAO 存入数据库
         bookDAO.addBook(book);
 
-        // 7. 成功后跳转回首页
+        // 7. 刷新 ServletContext 中的全局图书缓存，确保 JSP 页面能读到最新数据
+        BookServletContextListenner.refreshBooks(getServletContext());
+
+        // 8. 成功后跳转回首页
         response.sendRedirect("index");
     }
 }
