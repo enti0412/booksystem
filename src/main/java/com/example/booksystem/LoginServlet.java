@@ -24,9 +24,9 @@ public class LoginServlet extends HttpServlet {
         String pwdParam = request.getParameter("password");
         String remember = request.getParameter("remember");
 
-        String url = "jdbc:mysql://localhost:3306/bookstore?serverTimezone=UTC";
+        String url = "jdbc:mysql://124.71.33.192:3306/entibookstore?useSSL=false&serverTimezone=UTC";
         String dbUser = "root";
-        String dbPwd = "root";
+        String dbPwd = "Hf12345678@";
         Connection conn = null;
 
         try {

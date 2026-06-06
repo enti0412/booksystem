@@ -1,19 +1,15 @@
 package com.example.booksystem;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-
 public class BookDAO {
-    private String url = "jdbc:mysql://localhost:3306/bookstore?serverTimezone=UTC";
+    private String url = "jdbc:mysql://124.71.33.192:3306/entibookstore?useSSL=false&serverTimezone=UTC";
     private String user = "root";
-    private String pwd = "root";
-
+    private String pwd = "Hf12345678@";
     private Connection getConnection() throws Exception {
         Class.forName("com.mysql.cj.jdbc.Driver");
         return DriverManager.getConnection(url, user, pwd);
     }
-
     // 1. 查询所有 (R)
     public List<Book> getAllBooks() {
         List<Book> list = new ArrayList<>();
@@ -36,7 +32,6 @@ public class BookDAO {
         } catch (Exception e) { e.printStackTrace(); }
         return list;
     }
-
     // 根据关键字搜索书名或作者
     public List<Book> searchBooks(String keyword) {
         if (keyword == null || keyword.trim().isEmpty()) {
@@ -65,7 +60,6 @@ public class BookDAO {
         } catch (Exception e) { e.printStackTrace(); }
         return list;
     }
-
     // 2. 删除 (D)
     public boolean deleteBook(int id) {
         String sql = "DELETE FROM books WHERE id = ?";
@@ -75,7 +69,6 @@ public class BookDAO {
             return ps.executeUpdate() > 0;
         } catch (Exception e) { e.printStackTrace(); return false; }
     }
-
     // 3. 新增 (C)
     public boolean addBook(Book book) {
         String sql = "INSERT INTO books (book_name, author, price, stock, image_path, ebook_path) VALUES (?, ?, ?, ?, ?, ?)";
@@ -90,7 +83,6 @@ public class BookDAO {
             return ps.executeUpdate() > 0;
         } catch (Exception e) { e.printStackTrace(); return false; }
     }
-
     // 根据 ID 查单本 (用于编辑回显)
     public Book getBookById(int id) {
         String sql = "SELECT * FROM books WHERE id = ?";
@@ -113,7 +105,6 @@ public class BookDAO {
         } catch (Exception e) { e.printStackTrace(); }
         return null;
     }
-
     // 更新书籍 (U)
     public boolean updateBook(Book book) {
         String sql = "UPDATE books SET book_name=?, author=?, price=?, stock=? WHERE id=?";
@@ -127,7 +118,6 @@ public class BookDAO {
             return ps.executeUpdate() > 0;
         } catch (Exception e) { e.printStackTrace(); return false; }
     }
-
     // 根据书籍ID获取库存
     public int getStockById(int id) {
         int stock = 0;
@@ -143,7 +133,6 @@ public class BookDAO {
         } catch (Exception e) { e.printStackTrace(); }
         return stock;
     }
-
     // 扣减库存
     public boolean reduceStock(int id, int amount) {
         String sql = "UPDATE books SET stock = stock - ? WHERE id = ? AND stock >= ?";

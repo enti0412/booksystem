@@ -17,9 +17,9 @@ import java.sql.ResultSet;
 public class UpdateProfileServlet extends HttpServlet {
 
     // 数据库配置信息：与项目中的DAO配置完美对齐
-    private String url = "jdbc:mysql://localhost:3306/bookstore?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+    private String url = "jdbc:mysql://124.71.33.192:3306/entibookstore?useSSL=false&serverTimezone=UTC";
     private String dbUser = "root";
-    private String dbPwd = "root";
+    private String dbPwd = "Hf12345678@";
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)

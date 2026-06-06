@@ -53,9 +53,9 @@ public class HomeServlet extends HttpServlet {
 
         // 2. 从数据库动态读取 4 本精选图书作为官网“镇店之宝”橱窗展示
         List<Map<String, Object>> featuredBooks = new ArrayList<>();
-        String url = "jdbc:mysql://localhost:3306/bookstore?serverTimezone=UTC";
+        String url = "jdbc:mysql://124.71.33.192:3306/entibookstore?useSSL=false&serverTimezone=UTC";
         String dbUser = "root";
-        String dbPwd = "root";
+        String dbPwd = "Hf12345678@";
         Connection conn = null;
 
         try {

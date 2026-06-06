@@ -5,9 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UserDAO {
-    private String url = "jdbc:mysql://localhost:3306/bookstore?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+    private String url = "jdbc:mysql://124.71.33.192:3306/entibookstore?useSSL=false&serverTimezone=UTC";
     private String user = "root";
-    private String pwd = "root";
+    private String pwd = "Hf12345678@";
 
     private Connection getConnection() throws Exception {
         Class.forName("com.mysql.cj.jdbc.Driver");
